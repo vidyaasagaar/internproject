@@ -1,0 +1,48 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from app.api.router import api_router
+from app.core.config import get_settings
+from app.core.database import Base, engine
+from app.models import (  # noqa: F401
+    Application,
+    ApplicationStatusHistory,
+    AuditLog,
+    Candidate,
+    CandidateSkill,
+    Interview,
+    Job,
+    JobSkill,
+    Resume,
+    Skill,
+    User,
+)
+
+settings = get_settings()
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    # For local development we create tables on startup.
+    # Replace this with Alembic migrations in non-trivial environments.
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
+app = FastAPI(
+    title=settings.app_name,
+    debug=settings.debug,
+    version="0.1.0",
+    lifespan=lifespan,
+)
+
+app.include_router(api_router, prefix=settings.api_v1_prefix)
+
+
+@app.get("/", summary="API root")
+def root() -> dict[str, str]:
+    return {
+        "message": f"{settings.app_name} API is running",
+        "docs": "/docs",
+    }
