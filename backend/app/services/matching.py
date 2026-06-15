@@ -29,16 +29,17 @@ def calculate_skill_overlap(job_description: str, candidate_skills: list[str]) -
     normalized_candidate_skills = {
         normalize_skill(skill) for skill in candidate_skills if normalize_skill(skill)
     }
-    matched_job_skills = extract_required_skills(job_description)
+    required_job_skills = extract_required_skills(job_description)
 
-    if not matched_job_skills:
+    if not required_job_skills:
         return 0.0, [], []
 
-    overlap_count = len(set(matched_job_skills) & normalized_candidate_skills)
-    overlap_score = overlap_count / len(matched_job_skills)
-    missing_skills = sorted(set(matched_job_skills) - normalized_candidate_skills)
+    overlapping_skills = sorted(set(required_job_skills) & normalized_candidate_skills)
+    overlap_count = len(overlapping_skills)
+    overlap_score = overlap_count / len(required_job_skills)
+    missing_skills = sorted(set(required_job_skills) - normalized_candidate_skills)
 
-    return overlap_score, matched_job_skills, missing_skills
+    return overlap_score, overlapping_skills, missing_skills
 
 
 def calculate_text_similarity(job_description: str, candidate_skills: list[str]) -> float:

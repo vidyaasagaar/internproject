@@ -1,6 +1,8 @@
 from contextlib import asynccontextmanager
+import logging
 
 from fastapi import FastAPI
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.router import api_router
 from app.api.routes.matching import router as matching_router
@@ -22,13 +24,17 @@ from app.models import (  # noqa: F401
 )
 
 settings = get_settings()
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     # For local development we create tables on startup.
     # Replace this with Alembic migrations in non-trivial environments.
-    Base.metadata.create_all(bind=engine)
+    try:
+        Base.metadata.create_all(bind=engine)
+    except SQLAlchemyError as exc:
+        logger.warning("Database initialization skipped: %s", exc)
     yield
 
 
